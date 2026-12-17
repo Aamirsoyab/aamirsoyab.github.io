@@ -361,3 +361,9 @@ if (document.querySelector("#miniGrid")) {
   miniQuery.oninput = miniKind.onchange = filterMini;
   filterMini();
 }
+
+if (document.querySelector("#miniGrid")) {
+  window.addEventListener("message", (event) => {
+    if (event.data === "close-mini-project" && event.source === document.querySelector(".runner iframe")?.contentWindow) modal.close();
+  });
+}

@@ -1570,3 +1570,9 @@ function start() {
   document.head.append(js);
 }
 start();
+
+if (self !== top) {
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") parent.postMessage("close-mini-project", "*");
+  });
+}

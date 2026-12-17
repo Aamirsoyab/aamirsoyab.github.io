@@ -79,6 +79,15 @@ const projects = [
     "A CSS property is easier to understand when its effect is visible beside the rule.",
     "I organised examples by property family. Each exercise pairs an editable rule with a before-and-after browser preview.",
   ],
+  [
+    "My Portfolio",
+    "Web",
+    "HTML · CSS · JavaScript",
+    "An interactive home for my software and research",
+    "How can a visitor quickly find the work that interests them?",
+    "I built separate pages for my profile and projects. Visitors can choose a viewing mode, filter projects and run JavaScript demos in the browser. The site runs on GitHub Pages.",
+    "aamirsoyab.github.io",
+  ],
 ];
 const art = (i) => 'url("assets/' + (i < 0 ? "dhaka" : "work" + i) + '.webp")';
 const designs = [
@@ -90,11 +99,13 @@ const designs = [
   "#134734",
 ];
 const poster = (i) =>
-  i < 3
-    ? art(i)
-    : "repeating-radial-gradient(ellipse at 85% 15%,transparent 0 9px,#ffffff35 10px 11px),linear-gradient(120deg,#091423," +
-      designs[i - 3] +
-      ")";
+  i === 9
+    ? art(-1)
+    : i < 3
+      ? art(i)
+      : "repeating-radial-gradient(ellipse at 85% 15%,transparent 0 9px,#ffffff35 10px 11px),linear-gradient(120deg,#091423," +
+        designs[i - 3] +
+        ")";
 const modal = $("dialog"),
   article = $("article");
 let timer, source;
@@ -141,105 +152,128 @@ function study(i) {
           (demo ? "Live demo" : "Source code") +
           " →</a>"
         : "") +
-      (i === 0
-        ? '<button id="pipeline" class="line">Explore model ↓</button>'
-        : "") +
+      (i === 9
+        ? '<a class="line" href="./">Visit portfolio →</a>'
+        : i === 0
+          ? '<button id="pipeline" class="line">Explore model ↓</button>'
+          : "") +
       '<button id="another">Next project →</button></div></div>',
   );
   if (!i)
     on("#pipeline", () => {
       modal.close();
       location.hash = "research";
+      $("#research").scrollIntoView();
     });
-  on("#another", () => study((i + 1) % projects.length));
-}
-const scenes = [
-  ["Dhaka, Bangladesh", "Soyab Ansari", "Software developer & ML researcher"],
-  ["Machine learning", "FedHealth", projects[0][3]],
-  ["Financial software", "AmarShare", projects[1][3]],
-];
-let scene = 0;
-function show(n) {
-  scene = (n + 3) % 3;
-  const [tag, title, sub] = scenes[scene];
-  $("#sky").style.setProperty(
-    "--art",
-    (scene ? "linear-gradient(90deg,#020912ed,#030d1666)," : "") +
-      art(scene - 1),
+  const sequence = projectOrder.includes(i)
+    ? projectOrder
+    : [...projects.keys()];
+  if (sequence.length < 2) $("#another").hidden = true;
+  on("#another", () =>
+    study(sequence[(sequence.indexOf(i) + 1) % sequence.length]),
   );
-  $("#headline").innerHTML =
-    '<div class="scene"><small>' +
-    tag +
-    "</small><h1>" +
-    title +
-    "<span>.</span></h1><p>" +
-    sub +
-    "</p></div>";
-  $("#cta").textContent = scene ? "Case study →" : "View projects ↓";
-  $("#count").innerHTML = "<b>0" + (scene + 1) + "</b> / 03";
 }
-show(0);
-on("#next", () => show(scene + 1));
-on("#prev", () => show(scene - 1));
-on("#cta", () => (scene ? study(scene - 1) : (location.hash = "work")));
-if (!reduced)
-  $("#home").onpointermove = (e) => {
-    if (e.pointerType === "mouse")
-      $("#sky").style.transform =
-        "translate(" +
-        (e.clientX / innerWidth - 0.5) * 16 +
-        "px," +
-        (e.clientY / innerHeight - 0.5) * 9 +
-        "px)";
-  };
-on("#play", () => {
-  openView(
-    '<div class="cinema"><div id="frame"></div><progress max="120" value="0" aria-label="Intro progress"></progress><div class="row"><button id="pause">Pause</button><button id="replay">Replay</button><button id="skip">Skip →</button></div></div>',
-  );
-  let tick = 0,
-    paused = reduced;
-  function frame() {
-    const k = Math.min(2, Math.floor(tick / 40)),
-      [tag, title, sub] = scenes[k];
-    $(".cinema").style.setProperty("--art", art(k - 1));
-    $("#frame").innerHTML =
+let projectOrder = [];
+if ($("#headline")) {
+  const scenes = [
+    ["Dhaka, Bangladesh", "Soyab Ansari", "Software developer & ML researcher"],
+    ["Research", "Machine learning", "Combining images and clinical data"],
+    [
+      "Development",
+      "Web applications",
+      "JavaScript, React and Django REST Framework",
+    ],
+  ];
+  let scene = 0;
+  function show(n) {
+    scene = (n + 3) % 3;
+    const [tag, title, sub] = scenes[scene];
+    $("#sky").style.setProperty(
+      "--art",
+      (scene ? "linear-gradient(90deg,#020912ed,#030d1666)," : "") +
+        art(scene - 1),
+    );
+    $("#headline").innerHTML =
       '<div class="scene"><small>' +
       tag +
-      '</small><h2 id="title">' +
+      "</small><h1>" +
       title +
-      "</h2><p>" +
+      "<span>.</span></h1><p>" +
       sub +
       "</p></div>";
-    $("progress").value = tick;
-    $("#pause").textContent = paused ? "Play" : "Pause";
+    $("#cta").textContent = [
+      "View projects →",
+      "Explore research →",
+      "View web apps →",
+    ][scene];
+    $("#count").innerHTML = "<b>0" + (scene + 1) + "</b> / 03";
   }
-  frame();
-  on("#pause", () => {
-    if (tick === 120) {
+  show(0);
+  on("#next", () => show(scene + 1));
+  on("#prev", () => show(scene - 1));
+  on(
+    "#cta",
+    () => (location.href = "projects.html" + ["", "#research", "#web"][scene]),
+  );
+  if (!reduced)
+    $("#home").onpointermove = (e) => {
+      if (e.pointerType === "mouse")
+        $("#sky").style.transform =
+          "translate(" +
+          (e.clientX / innerWidth - 0.5) * 16 +
+          "px," +
+          (e.clientY / innerHeight - 0.5) * 9 +
+          "px)";
+    };
+  on("#play", () => {
+    openView(
+      '<div class="cinema"><div id="frame"></div><progress max="120" value="0" aria-label="Intro progress"></progress><div class="row"><button id="pause">Pause</button><button id="replay">Replay</button><button id="skip">Skip →</button></div></div>',
+    );
+    let tick = 0,
+      paused = reduced;
+    function frame() {
+      const k = Math.min(2, Math.floor(tick / 40)),
+        [tag, title, sub] = scenes[k];
+      $(".cinema").style.setProperty("--art", art(k - 1));
+      $("#frame").innerHTML =
+        '<div class="scene"><small>' +
+        tag +
+        '</small><h2 id="title">' +
+        title +
+        "</h2><p>" +
+        sub +
+        "</p></div>";
+      $("progress").value = tick;
+      $("#pause").textContent = paused ? "Play" : "Pause";
+    }
+    frame();
+    on("#pause", () => {
+      if (tick === 120) {
+        tick = 0;
+        paused = false;
+        frame();
+      } else {
+        paused = !paused;
+        $("#pause").textContent = paused ? "Play" : "Pause";
+      }
+    });
+    on("#replay", () => {
       tick = 0;
       paused = false;
       frame();
-    } else {
-      paused = !paused;
-      $("#pause").textContent = paused ? "Play" : "Pause";
-    }
+    });
+    on("#skip", () => modal.close());
+    timer = setInterval(() => {
+      if (paused) return;
+      $("progress").value = ++tick;
+      if (tick === 120) {
+        paused = true;
+        $("#pause").textContent = "Play";
+        $("#skip").textContent = "Close";
+      } else if (tick % 40 === 0) frame();
+    }, 100);
   });
-  on("#replay", () => {
-    tick = 0;
-    paused = false;
-    frame();
-  });
-  on("#skip", () => modal.close());
-  timer = setInterval(() => {
-    if (paused) return;
-    $("progress").value = ++tick;
-    if (tick === 120) {
-      paused = true;
-      $("#pause").textContent = "Play";
-      $("#skip").textContent = "Close";
-    } else if (tick % 40 === 0) frame();
-  }, 100);
-});
+}
 function remember(key, value, storage = "localStorage") {
   try {
     if (value) window[storage].setItem(key, value);
@@ -267,172 +301,175 @@ on("#menu", () =>
 on("#links", () => {
   if ($("#links").classList.contains("open")) $("#menu").click();
 });
-const mode = $("#mode"),
-  grid = $("#grid");
-let category = "All",
-  expanded = false;
-function render() {
-  const ids = [
-    ...new Set([
-      ...[
-        [0, 1, 2],
-        [2, 7, 0],
-        [7, 2, 6],
-        [0, 6, 5],
-      ][mode.selectedIndex],
-      ...projects.keys(),
-    ]),
-  ].filter((i) => category === "All" || category === projects[i][1]);
-  grid.innerHTML = ids
-    .slice(0, expanded ? 9 : 3)
-    .map((i) => {
-      const [name, type, stack, summary] = projects[i];
-      return (
-        '<button class="card" data-index="' +
-        i +
-        '"><span class="poster" style="--art:' +
-        poster(i).replaceAll('"', "'") +
-        '"><span class="jump">→</span><strong>' +
-        name +
-        '</strong></span><span class="meta">' +
-        type +
-        " &nbsp; / &nbsp; " +
-        stack +
-        '</span><span class="summary">' +
-        summary +
-        "</span></button>"
+if ($("#grid")) {
+  const mode = $("#mode"),
+    grid = $("#grid");
+  const categories = {
+    all: "All",
+    web: "Web apps",
+    data: "Data & SQL",
+    research: "AI & ML",
+    javascript: "JavaScript Mini Projects",
+  };
+  const hashes = { Web: "web", Research: "research", Data: "data" };
+  let category = "all";
+  function render() {
+    const ids = [
+      ...new Set([
+        9,
+        ...[
+          [0, 1, 2],
+          [2, 7, 0],
+          [7, 2, 6],
+          [0, 6, 5],
+        ][mode.selectedIndex],
+        ...projects.keys(),
+      ]),
+    ].filter((i) => category === "all" || category === hashes[projects[i][1]]);
+    projectOrder = ids;
+    grid.innerHTML = ids
+      .map((i) => {
+        const [name, type, stack, summary] = projects[i];
+        return (
+          '<button class="card" data-index="' +
+          i +
+          '"><span class="poster" style="--art:' +
+          poster(i).replaceAll('"', "'") +
+          '"><span class="jump">→</span><strong>' +
+          name +
+          '</strong></span><span class="meta">' +
+          type +
+          " &nbsp; / &nbsp; " +
+          stack +
+          '</span><span class="summary">' +
+          summary +
+          "</span></button>"
+        );
+      })
+      .join("");
+    grid.scrollLeft = 0;
+    grid
+      .querySelectorAll("button")
+      .forEach((b) => (b.onclick = () => study(+b.dataset.index)));
+    grid.hidden = category === "javascript";
+    $("#javascript").hidden = category !== "javascript";
+    $("#research").hidden = category !== "research";
+    $("#activitySection").hidden =
+      category !== "all" && location.hash !== "#activity";
+    $("#filters")
+      .querySelectorAll("button")
+      .forEach((b) =>
+        b.setAttribute("aria-pressed", b.dataset.key === category),
       );
-    })
-    .join("");
-  grid.scrollLeft = 0;
-  grid
-    .querySelectorAll("button")
-    .forEach((b) => (b.onclick = () => study(+b.dataset.index)));
-  $("#more").hidden = ids.length <= 3;
-  $("#more").textContent = expanded
-    ? "Show fewer ↑"
-    : "Show all " + ids.length + " projects ↓";
-  $("#swipe").hidden = ids.length < 2;
-  $("#filters")
-    .querySelectorAll("button")
-    .forEach((b) => b.setAttribute("aria-pressed", b.textContent === category));
-}
-for (const name of ["All", "Web", "Data", "Research"]) {
-  const b = document.createElement("button");
-  b.textContent = name;
-  b.onclick = () => {
-    category = name;
-    expanded = false;
+  }
+  for (const [key, name] of Object.entries(categories)) {
+    const b = document.createElement("button");
+    b.textContent = name;
+    b.dataset.key = key;
+    b.onclick = () => {
+      if (category !== key) {
+        history.pushState(
+          null,
+          "",
+          key === "all" ? "projects.html" : "#" + key,
+        );
+        category = key;
+        render();
+      }
+    };
+    $("#filters").append(b);
+  }
+  function route() {
+    if(modal.open)modal.close();
+    const hash = location.hash.slice(1);
+    category = Object.hasOwn(categories, hash) ? hash : "all";
+    render();
+    if (["activity", "research"].includes(hash))
+      requestAnimationFrame(() =>
+        document.getElementById(hash)?.scrollIntoView(),
+      );
+  }
+  addEventListener("hashchange", route);
+  mode.onchange = () => {
+    remember("sa-view", mode.value, "sessionStorage");
+    $("#focus").innerHTML = [
+      "",
+      "<b>ULAB · Computer Science and Engineering</b><p>Web development with Django and React, data analysis with SQL and research in PyTorch.</p><button>View résumé →</button>",
+      "<b>Explore the code</b><p>Start with authenticated APIs, a team marketplace or a SQL analysis workflow.</p><button>Public repositories ↓</button>",
+      "<b>Multimodal classification</b><p>Explore how image features and clinical variables interact in FedHealth.</p><button>Inspect the architecture ↓</button>",
+    ][mode.selectedIndex];
+    if (mode.selectedIndex)
+      on("#focus button", () =>
+        mode.selectedIndex === 1
+          ? $("#cv").click()
+          : (location.hash =
+              mode.selectedIndex === 2 ? "activity" : "research"),
+      );
+
     render();
   };
-  $("#filters").append(b);
+  mode.value = remember("sa-view", null, "sessionStorage") || "Explorer";
+  if (mode.selectedIndex < 0) mode.selectedIndex = 0;
+  mode.onchange();
+  route();
+  grid.onkeydown = (e) => {
+    if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+      e.preventDefault();
+      const n = grid.children.length;
+      grid.children[
+        ([...grid.children].indexOf(e.target) +
+          (e.key === "ArrowRight" ? 1 : -1) +
+          n) %
+          n
+      ].focus();
+    }
+  };
+  on("#study", () => study(0));
+  const methods = [
+    [
+      "ConvNeXt image encoder",
+      "A dermoscopic image passes through ConvNeXt. The encoder learns visual features such as colour and texture that can also be evaluated in an image-only baseline.",
+    ],
+    [
+      "FT-Transformer",
+      "Age, sex and lesion location enter a separate tabular encoder. Each field has its own representation, which lets the transformer model relationships between fields.",
+    ],
+    [
+      "Cross-attention",
+      "The model links visual features to clinical context before predicting one of seven classes. I compare macro F1 and melanoma recall on matching data splits to evaluate the contribution of each input.",
+    ],
+  ];
+  const steps = [...document.querySelectorAll("#steps button")];
+  steps.forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        document
+          .querySelectorAll(".flow circle")
+          .forEach(
+            (node, j) => (node.style.fill = j === i ? "#ffbe53" : "#0a2631"),
+          );
+        steps.forEach((x) => x.setAttribute("aria-pressed", x === b));
+        $("#method").innerHTML =
+          "<h3>" + methods[i][0] + "</h3><p>" + methods[i][1] + "</p>";
+      }),
+  );
+  steps[0].click();
+  const repos = projects.filter((p) => p[6] && !p[6].startsWith("http"));
+  $("#activity").innerHTML = repos
+    .map((p) => '<a href="' + github + p[6] + '">' + p[0] + " →</a>")
+    .join("");
+  fetch("https://api.github.com/users/Aamirsoyab/repos?sort=pushed")
+    .then((r) => r.json())
+    .then((data) => {
+      repos.forEach((p, i) => {
+        const repo = data.find((x) => x.name === p[6]);
+        if (repo?.pushed_at)
+          $("#activity").children[i].textContent =
+            p[0] + " · Updated " + repo.pushed_at.slice(0, 10) + " →";
+      });
+    })
+    .catch(() => {});
 }
-mode.onchange = () => {
-  remember("sa-view", mode.value, "sessionStorage");
-  $("#focus").innerHTML = [
-    "",
-    "<b>ULAB · Computer Science and Engineering</b><p>Web development with Django and React, data analysis with SQL and research in PyTorch.</p><button>View résumé →</button>",
-    "<b>Explore the code</b><p>Start with authenticated APIs, a team marketplace or a SQL analysis workflow.</p><button>Public repositories ↓</button>",
-    "<b>Multimodal classification</b><p>Explore how image features and clinical variables interact in FedHealth.</p><button>Inspect the architecture ↓</button>",
-  ][mode.selectedIndex];
-  if (mode.selectedIndex)
-    on("#focus button", () =>
-      mode.selectedIndex === 1
-        ? $("#cv").click()
-        : (location.hash = mode.selectedIndex === 2 ? "activity" : "research"),
-    );
-  category = "All";
-  expanded = false;
-  render();
-};
-mode.value = remember("sa-view", null, "sessionStorage") || "Explorer";
-if (mode.selectedIndex < 0) mode.selectedIndex = 0;
-mode.onchange();
-on("#more", () => {
-  expanded = !expanded;
-  render();
-  if (!expanded) $("#work").scrollIntoView();
-  else grid.children[3]?.focus();
-});
-function move(dir) {
-  const cards = [...grid.children],
-    index = Math.round(grid.scrollLeft / (cards[0].offsetWidth + 14));
-  cards[(index + dir + cards.length) % cards.length].scrollIntoView({
-    block: "nearest",
-    inline: "start",
-  });
-}
-on("#swipe button", () => move(-1));
-on("#swipe button:last-child", () => move(1));
-grid.onkeydown = (e) => {
-  if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
-    e.preventDefault();
-    const n = grid.children.length;
-    grid.children[
-      ([...grid.children].indexOf(e.target) +
-        (e.key === "ArrowRight" ? 1 : -1) +
-        n) %
-        n
-    ].focus();
-  }
-};
-on("#study", () => study(0));
-const methods = [
-  [
-    "ConvNeXt image encoder",
-    "A dermoscopic image passes through ConvNeXt. The encoder learns visual features such as colour and texture that can also be evaluated in an image-only baseline.",
-  ],
-  [
-    "FT-Transformer",
-    "Age, sex and lesion location enter a separate tabular encoder. Each field has its own representation, which lets the transformer model relationships between fields.",
-  ],
-  [
-    "Cross-attention",
-    "The model links visual features to clinical context before predicting one of seven classes. I compare macro F1 and melanoma recall on matching data splits to evaluate the contribution of each input.",
-  ],
-];
-const steps = [...document.querySelectorAll("#steps button")];
-steps.forEach(
-  (b, i) =>
-    (b.onclick = () => {
-      document
-        .querySelectorAll(".flow circle")
-        .forEach(
-          (node, j) => (node.style.fill = j === i ? "#ffbe53" : "#0a2631"),
-        );
-      steps.forEach((x) => x.setAttribute("aria-pressed", x === b));
-      $("#method").innerHTML =
-        "<h3>" + methods[i][0] + "</h3><p>" + methods[i][1] + "</p>";
-    }),
-);
-steps[0].click();
-$("#timeline").innerHTML = [2, 7, 0]
-  .map(
-    (i) =>
-      "<details><summary>" +
-      projects[i][0] +
-      " · " +
-      projects[i][2] +
-      "</summary><p>" +
-      projects[i][5] +
-      "</p></details>",
-  )
-  .join("");
-const repos = projects.filter((p) => p[6] && !p[6].startsWith("http"));
-$("#activity").innerHTML = repos
-  .map((p) => '<a href="' + github + p[6] + '">' + p[0] + " →</a>")
-  .join("");
-fetch("https://api.github.com/users/Aamirsoyab/repos?sort=pushed")
-  .then((r) => r.json())
-  .then((data) => {
-    repos.forEach((p, i) => {
-      const repo = data.find((x) => x.name === p[6]);
-      if (repo?.pushed_at)
-        $("#activity").children[i].textContent =
-          p[0] + " · Updated " + repo.pushed_at.slice(0, 10) + " →";
-    });
-  })
-  .catch(() => {});
 on("#cv", () => {
   openView(
     '<div class="text"><h2 id="title">Soyab Ansari</h2><p>Software developer & ML researcher · Dhaka, Bangladesh<br><a href="' +

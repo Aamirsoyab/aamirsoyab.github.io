@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Projects — Soyab Ansari</title>
+    <meta
+      name="description"
+      content="Explore Soyab Ansari’s software, data projects and undergraduate machine learning research at ULAB, Dhaka."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preload" as="image" href="assets/dhaka.webp" />
+  </head>
+  <body class="library">
+    <header id="home">
+      <nav>
+        <a href="./" aria-label="Soyab Ansari home"
+          ><svg viewBox="0 0 72 40" width="66" fill="currentColor">
+            <path
+              d="M42 3H16L5 16l5 7h17l-4 5H6l-6 8h28l11-14-5-7H17l4-5h15ZM32 36 53 3l19 33H61l-8-16-5 8h7l4 8Z"
+            /></svg
+        ></a>
+        <div id="links">
+          <a href="./" class="home-link">Home</a
+          ><a href="projects.html" class="work-link" aria-current="page"
+            >Projects</a
+          ><a href="projects.html#research">Research</a
+          ><a href="./#about">About</a>
+        </div>
+        <div class="row">
+          <button id="theme" aria-label="Toggle light and dark theme">☼</button
+          ><button class="line" id="cv">Résumé →</button
+          ><button id="menu" aria-expanded="false" aria-label="Navigation">
+            ☰
+          </button>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <section id="work">
+        <div class="bar">
+          <h1>Projects<span>.</span></h1>
+          <label
+            >View as
+            <select id="mode" aria-label="View as">
+              <option>Explorer</option>
+              <option>Recruiter</option>
+              <option>Developer</option>
+              <option>Researcher</option>
+            </select></label
+          >
+        </div>
+        <div id="focus" aria-live="polite"></div>
+        <div id="filters"></div>
+        <div id="grid"></div>
+      </section>
+      <section id="javascript">
+        <small>50 interactive demos</small>
+        <h2>JavaScript Mini Projects<span>.</span></h2>
+        <p>
+          Pick a project to run it here or open it in a new tab. These
+          interactive versions are based on exercises by Brad Traversy and
+          Florin Pop.
+        </p>
+        <div class="searchBar">
+          <input
+            id="findMini"
+            type="search"
+            placeholder="Search by title or project number"
+            aria-label="Search JavaScript projects"
+            maxlength="80"
+          />
+          <select id="kind" aria-label="Category">
+            <option value="All">All categories</option>
+          </select>
+          <output id="total" aria-live="polite"></output>
+        </div>
+        <div id="miniGrid"></div>
+        <div class="bar miniEnd">
+          <a href="#javascript">Back to search ↑</a
+          ><a href="projects.html">All projects ↑</a>
+        </div>
+      </section>
+      <section id="research">
+        <div class="cols">
+          <div>
+            <small>Undergraduate research</small>
+            <h2>Inside FedHealth<span>.</span></h2>
+            <p>
+              Can clinical context help a model distinguish seven types of skin
+              lesions? I compare predictions from images alone with predictions
+              that also use age, sex and lesion location.
+            </p>
+            <button class="line" id="study">Read case study →</button>
+          </div>
+          <div class="lab">
+            <div id="steps">
+              <button>Image</button><button>Clinical data</button
+              ><button>Fusion</button>
+            </div>
+            <svg
+              aria-label="Image and clinical encoders feed a fusion layer"
+              class="flow"
+              viewBox="0 0 320 62"
+            >
+              <g fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                  d="M38 14H110Q130 14 140 31H286M38 48H110Q130 48 140 31"
+                />
+                <path d="M275 23L286 31L275 39" />
+                <circle cx="26" cy="14" r="11" />
+                <circle cx="26" cy="48" r="11" />
+                <circle cx="184" cy="31" r="15" />
+              </g>
+            </svg>
+            <div id="method" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+      <section id="activitySection">
+        <h2>Public repositories<span>.</span></h2>
+        <div id="activity"></div>
+      </section>
+    </main>
+    <footer class="bar">
+      Soyab Ansari · Dhaka, Bangladesh<a href="#home">Back to top ↑</a>
+    </footer>
+    <dialog aria-labelledby="title">
+      <button id="close" aria-label="Close">×</button>
+      <article></article>
+    </dialog>
+    <script src="app.js"></script>
+    <script src="mini.js"></script>
+  </body>
+</html>
