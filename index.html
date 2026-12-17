@@ -62,6 +62,11 @@
         </div>
         <div id="focus" aria-live="polite"></div>
         <div id="filters"></div>
+        <a href="#javascript" class="collection"
+          ><span class="jsBrand">JS</span
+          ><span>JavaScript Mini Projects<em>Browse all 50 previews</em></span
+          ><span class="arrow">↓</span></a
+        >
         <div id="grid"></div>
         <div class="bar end">
           <button class="line" id="more">Show all projects ↓</button>
@@ -69,6 +74,33 @@
             <button aria-label="Previous project">←</button
             ><button aria-label="Next project">→</button>
           </div>
+        </div>
+      </section>
+      <section id="javascript">
+        <small>50 Projects in 50 Days</small>
+        <h2>JavaScript Mini Projects<span>.</span></h2>
+        <p>
+          Fifty exercises in HTML, CSS and JavaScript from the course by Brad
+          Traversy and Florin Pop. Open any preview for a closer look. Some
+          screenshots use sample data or photos in place of live services.
+        </p>
+        <div class="searchBar">
+          <input
+            id="findMini"
+            type="search"
+            placeholder="Search by title or day"
+            aria-label="Search JavaScript projects"
+            maxlength="80"
+          />
+          <select id="kind" aria-label="Category">
+            <option value="All">All categories</option>
+          </select>
+          <output id="total" aria-live="polite"></output>
+        </div>
+        <div id="miniGrid"></div>
+        <div class="bar miniEnd">
+          <a href="#javascript">Back to search ↑</a
+          ><a href="#research">Research ↓</a>
         </div>
       </section>
       <section id="research">
@@ -136,5 +168,6 @@
       <article></article>
     </dialog>
     <script src="app.js"></script>
+    <script src="mini.js"></script>
   </body>
 </html>

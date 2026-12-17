@@ -707,5 +707,164 @@ progress {
 .cinema p {
   color: white;
 }
-#play i:before{content:"";border-left:12px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent}
-.jump{transform:rotate(-45deg)}
+#play i:before {
+  content: "";
+  border-left: 12px solid currentColor;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+}
+.jump {
+  transform: rotate(-45deg);
+}
+.collection {
+  display: flex;
+  align-items: center;
+  padding: 14px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  gap: 16px;
+  margin: 0 0 24px;
+  background: linear-gradient(105deg, #ffc15d13, transparent);
+  line-height: 1.35;
+}
+.jsBrand {
+  background: #f7df1e;
+  color: #121212;
+  font: bold 23px/1 Arial;
+  display: flex;
+  justify-content: end;
+  align-items: end;
+  padding: 4px;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 3px;
+}
+.collection em,
+.miniMeta {
+  display: block;
+  color: var(--muted);
+  font: normal 14px/1.6 Arial;
+}
+.arrow {
+  margin-left: auto;
+  font-size: 25px;
+  color: var(--accent);
+}
+.collection:hover {
+  border-color: var(--accent);
+}
+#javascript > p {
+  max-width: 75ch;
+}
+.searchBar,
+.miniEnd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 26px 0;
+  flex-wrap: wrap;
+}
+.searchBar :is(input, select) {
+  box-sizing: border-box;
+  border: 1px solid var(--edge);
+  padding: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  border-radius: 6px;
+  margin: 0;
+  max-width: 100%;
+}
+.searchBar input {
+  width: min(430px, 100%);
+}
+.searchBar output {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+#miniGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(265px, 100%), 1fr));
+  gap: 30px 20px;
+}
+.miniCard {
+  text-align: left;
+  min-width: 0;
+  align-self: start;
+  line-height: 1.25;
+}
+.miniShot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 84/51;
+  background-image: url(assets/javascript.webp);
+  background-size: 500% 1000%;
+  background-repeat: no-repeat;
+  background-color: #182330;
+  border-radius: 8px;
+  transition: transform 0.2s;
+}
+.miniCard:hover .miniShot,
+.miniCard:focus-visible .miniShot {
+  transform: translateY(-4px);
+  outline: 2px solid var(--accent);
+}
+.miniMeta {
+  margin: 12px 0 4px;
+}
+.miniCard strong {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+}
+.miniFull .miniShot {
+  border-radius: 0;
+}
+.miniEnd {
+  margin: 38px 0 0;
+}
+@media (max-width: 700px) {
+  .collection {
+    padding: 12px;
+    gap: 10px;
+    font-size: 15px;
+  }
+  .searchBar input {
+    width: 100%;
+  }
+  .miniEnd {
+    font-size: 14px;
+  }
+  #javascript .searchBar {
+    font-size: 16px;
+  }
+}
+@media (min-width: 1100px) {
+  #work {
+    position: relative;
+  }
+  #work .collection {
+    position: absolute;
+    right: var(--pad);
+    top: 95px;
+    border: 0;
+    padding: 0;
+    background: none;
+    gap: 9px;
+    font-size: 15px;
+  }
+  #work .jsBrand {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+    padding: 2px;
+  }
+  #work .collection em {
+    display: inline;
+    margin-left: 10px;
+  }
+  #work .collection .arrow {
+    font-size: 18px;
+  }
+}
