@@ -78,7 +78,7 @@ const miniProjects = [
   [
     "Movie App",
     "APIs",
-    "Browse movie cards, compare ratings and search the TMDB catalogue.",
+    "Browse movie cards, compare ratings and search the film catalogue.",
   ],
   [
     "Background Slider",
@@ -246,104 +246,118 @@ const miniProjects = [
     "Pick an insect and race the clock as more targets appear.",
   ],
 ];
-const miniGrid = $("#miniGrid"),
-  miniQuery = $("#findMini"),
-  miniKind = $("#kind");
-const dayLabel = (i) => "Day " + String(i + 1).padStart(2, "0");
-const preview = (i) =>
-  '<span class="miniShot" role="img" aria-label="' +
-  miniProjects[i][0] +
-  ' preview" style="background-position:' +
-  (i % 5) * 25 +
-  "% " +
-  (Math.floor(i / 5) * 100) / 9 +
-  '%"></span>';
-let selection = [],
-  currentDay = 0;
-for (const category of [...new Set(miniProjects.map((x) => x[1]))].sort())
-  miniKind.add(new Option(category, category));
-function filterMini() {
-  const q = miniQuery.value.trim().toLowerCase();
-  selection = miniProjects
-    .map((_, i) => i)
-    .filter((i) => {
-      const [title, type] = miniProjects[i];
-      return (
-        (miniKind.value === "All" || miniKind.value === type) &&
-        [title, type, dayLabel(i), "Day " + (i + 1)]
-          .join(" ")
-          .toLowerCase()
-          .includes(q)
-      );
-    });
-  $("#total").textContent = selection.length + " of 50";
-  miniGrid.innerHTML =
-    selection
-      .map(
-        (i) =>
-          '<button class="miniCard" data-day="' +
-          i +
-          '">' +
-          preview(i) +
-          '<span class="miniMeta">' +
-          dayLabel(i) +
-          " · " +
-          miniProjects[i][1] +
-          "</span><strong>" +
-          miniProjects[i][0] +
-          "</strong></button>",
-      )
-      .join("") ||
-    '<div><p>No projects match these filters.</p><button id="restore" class="line">Clear filters</button></div>';
-}
-function inspectDay(i) {
-  currentDay = i;
-  const [name, type, description] = miniProjects[i];
-  openView(
-    '<div class="miniFull">' +
-      preview(i) +
-      '</div><div class="text"><small>' +
-      dayLabel(i) +
-      " · " +
-      type +
-      '</small><h2 id="title">' +
-      name +
-      "</h2><p>" +
-      description +
-      "</p>" +
-      (selection.length > 1
-        ? '<div class="bar"><button id="goPrev" class="line">← Previous</button><button id="goNext" class="line">Next →</button></div>'
-        : "") +
-      "</div>",
-  );
-  if (selection.length > 1) {
-    on("#goNext", () => stepMini(1));
-    on("#goPrev", () => stepMini(-1));
+if (document.querySelector("#miniGrid")) {
+  const miniGrid = $("#miniGrid"),
+    miniQuery = $("#findMini"),
+    miniKind = $("#kind");
+  const projectLabel = (i) => "Project " + String(i + 1).padStart(2, "0");
+  const preview = (i) =>
+    '<span class="miniShot" role="img" aria-label="' +
+    miniProjects[i][0] +
+    ' preview" style="background-position:' +
+    (i % 5) * 25 +
+    "% " +
+    (Math.floor(i / 5) * 100) / 9 +
+    '%"></span>';
+  let selection = [],
+    currentProject = 0;
+  for (const category of [...new Set(miniProjects.map((x) => x[1]))].sort())
+    miniKind.add(new Option(category, category));
+  function filterMini() {
+    const q = miniQuery.value.trim().toLowerCase();
+    selection = miniProjects
+      .map((_, i) => i)
+      .filter((i) => {
+        const [title, type] = miniProjects[i];
+        return (
+          (miniKind.value === "All" || miniKind.value === type) &&
+          [title, type, projectLabel(i), "Project " + (i + 1)]
+            .join(" ")
+            .toLowerCase()
+            .includes(q)
+        );
+      });
+    $("#total").textContent = selection.length + " of 50";
+    miniGrid.innerHTML =
+      selection
+        .map(
+          (i) =>
+            '<button class="miniCard" data-project="' +
+            i +
+            '">' +
+            preview(i) +
+            '<span class="miniMeta">' +
+            projectLabel(i) +
+            " · " +
+            miniProjects[i][1] +
+            "</span><strong>" +
+            miniProjects[i][0] +
+            "</strong></button>",
+        )
+        .join("") ||
+      '<div><p>No projects match these filters.</p><button id="restore" class="line">Clear filters</button></div>';
   }
-}
-function stepMini(d) {
-  inspectDay(
-    selection[
-      (selection.indexOf(currentDay) + d + selection.length) % selection.length
-    ],
-  );
-}
-modal.addEventListener("keydown", (e) => {
-  if (!$("#goNext")) return;
-  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-    e.preventDefault();
-    stepMini(e.key === "ArrowLeft" ? -1 : 1);
+  function launchProject(i) {
+    currentProject = i;
+    const [name, type, description] = miniProjects[i];
+    const url = "project.html?id=" + String(i + 1).padStart(2, "0");
+    openView(
+      '<div class="runner"><div class="runHead"><span>' +
+        projectLabel(i) +
+        '</span><h2 id="title">' +
+        name +
+        '</h2></div><iframe allow="clipboard-write" src="' +
+        url +
+        '" title="' +
+        name +
+        '"></iframe><div class="runControls">' +
+        (selection.length > 1
+          ? '<button id="goPrev">← Previous</button><button id="goNext">Next →</button>'
+          : "") +
+        '<button id="again" aria-label="Restart project">Restart</button><a href="' +
+        url +
+        '" target="_blank" rel="noopener">Open tab →</a></div><p>' +
+        description +
+        "</p></div>",
+    );
+    on("#again", () => launchProject(i));
+    const frame = $(".runner iframe");
+    frame.onload = () => {
+      frame.contentDocument?.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") modal.close();
+      });
+      if (i === 10) frame.focus();
+    };
+    if (selection.length > 1) {
+      on("#goNext", () => stepMini(1));
+      on("#goPrev", () => stepMini(-1));
+    }
   }
-});
-miniGrid.onclick = (e) => {
-  const card = e.target.closest(".miniCard");
-  if (card) inspectDay(Number(card.dataset.day));
-  if (e.target.id === "restore") {
-    miniQuery.value = "";
-    miniKind.value = "All";
-    filterMini();
-    miniQuery.focus();
+  function stepMini(d) {
+    launchProject(
+      selection[
+        (selection.indexOf(currentProject) + d + selection.length) %
+          selection.length
+      ],
+    );
   }
-};
-miniQuery.oninput = miniKind.onchange = filterMini;
-filterMini();
+  modal.addEventListener("keydown", (e) => {
+    if (!$("#goNext")) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      stepMini(e.key === "ArrowLeft" ? -1 : 1);
+    }
+  });
+  miniGrid.onclick = (e) => {
+    const card = e.target.closest(".miniCard");
+    if (card) launchProject(Number(card.dataset.project));
+    if (e.target.id === "restore") {
+      miniQuery.value = "";
+      miniKind.value = "All";
+      filterMini();
+      miniQuery.focus();
+    }
+  };
+  miniQuery.oninput = miniKind.onchange = filterMini;
+  filterMini();
+}

@@ -868,3 +868,72 @@ progress {
     font-size: 18px;
   }
 }
+dialog:has(.runner) {
+  width: min(1120px, 97vw);
+  max-width: 97vw;
+  max-height: 96dvh;
+}
+.runHead {
+  padding: 15px 64px 15px 20px;
+}
+.runHead span {
+  color: var(--accent);
+  font-size: 14px;
+}
+.runHead h2 {
+  font-size: clamp(19px, 3vw, 29px);
+}
+.runner iframe {
+  display: block;
+  width: 100%;
+  height: clamp(280px, 65dvh, 720px);
+  background: white;
+  border: 0;
+}
+.runControls {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 26px);
+  padding: 14px 18px;
+  font-size: clamp(12px, 2.9vw, 16px);
+  flex-wrap: wrap;
+}
+.runControls a {
+  margin-left: auto;
+  color: var(--accent);
+}
+.runner p {
+  font-size: 14px;
+  margin: 0;
+  padding: 0 18px 16px;
+  max-width: none;
+}
+.miniCard {
+  position: relative;
+}
+.miniCard:after {
+  content: "Run →";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: white;
+  background: #07121de8;
+}
+.miniCard:hover:after {
+  background: #ffc15d;
+  color: #111;
+}
+@media (max-width: 500px) {
+  .runControls {
+    padding: 14px 9px;
+  }
+  .runner iframe {
+    height: 62dvh;
+  }
+  .runHead {
+    padding-left: 12px;
+  }
+}
