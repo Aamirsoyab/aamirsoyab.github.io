@@ -1055,3 +1055,66 @@ dialog:has(.runner) {
     font-size: 4.7vw;
   }
 }
+.projectShot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #182532 url(assets/demos.webp) no-repeat;
+  background-size: 200% 500%;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px #80808044;
+  transition: filter 0.25s;
+}
+#grid .card {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
+}
+.info {
+  width: 100%;
+  text-align: left;
+}
+.info strong {
+  display: block;
+  font-size: clamp(24px, 2vw, 36px);
+  letter-spacing: -0.04em;
+  margin: 5px 0 8px;
+}
+.info:hover strong,
+.more:hover {
+  color: var(--accent);
+}
+.info:hover .projectShot {
+  filter: brightness(0.87);
+}
+.demoActions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding-top: 18px;
+  font-size: 15px;
+}
+.trial {
+  background: var(--accent);
+  color: #101720;
+  border-radius: 6px;
+  padding: 11px 16px;
+  font-weight: 650;
+}
+.trial:hover {
+  background: #ffd597;
+}
+.more {
+  padding: 10px 0;
+}
+article > .projectShot {
+  border-radius: 0;
+}
+body.light .trial {
+  color: white;
+}
+body.light .trial:hover {
+  background: #733f07;
+}

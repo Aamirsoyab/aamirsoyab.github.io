@@ -1,3 +1,6 @@
+const SHOW_AMARSHARE = false;
+const projectVisible = i => SHOW_AMARSHARE || projects[i][0] !== "AmarShare";
+
 const $ = (s) => document.querySelector(s),
   on = (s, f) => ($(s).onclick = f);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -22,10 +25,10 @@ const projects = [
   [
     "ShopBolt",
     "Web",
-    "Laravel · MySQL",
+    "PHP · MySQL",
     "Buying books and electronics, renting camera gear",
     "A camera may be needed for a weekend, while a book is usually bought outright.",
-    "Our noobCoders team designed a marketplace for both purchases and rentals. Product categories and search help shoppers navigate the catalogue. We used Laravel, Bootstrap and MySQL for the storefront and its data.",
+    "Our noobCoders team designed a marketplace for both purchases and rentals. Product categories and search help shoppers navigate the catalogue. We used PHP, Bootstrap and MySQL for the storefront and its data.",
     "ShopBolt_noobCoders",
   ],
   [
@@ -41,9 +44,9 @@ const projects = [
     "BotEmChat",
     "Web",
     "Shopping assistant",
-    "From a Banglish message to a shopping cart",
-    "Shoppers often write quantities in everyday language, such as “5 ta tel nibo”.",
-    "I prototyped a chat flow that matches a request to a catalogue item, shows the quantity added and offers an order review. The demo uses a small grocery catalogue.",
+    "A customer messaging lab for four shops",
+    "How can shops test customer conversations before connecting a live inbox?",
+    "The client lab simulates customer messages for four shops and keeps test conversations in the browser.",
   ],
   [
     "DOR",
@@ -90,22 +93,47 @@ const projects = [
   ],
 ];
 const art = (i) => 'url("assets/' + (i < 0 ? "dhaka" : "work" + i) + '.webp")';
-const designs = [
-  "#223b79",
-  "#67214b",
-  "#1c4b54",
-  "#37317b",
-  "#804820",
-  "#134734",
+const demoPages = [
+  "fedhealth",
+  null,
+  "shopbolt",
+  null,
+  null,
+  "dor",
+  "customer",
+  "notes",
+  "css",
 ];
-const poster = (i) =>
-  i === 9
-    ? art(-1)
-    : i < 3
-      ? art(i)
-      : "repeating-radial-gradient(ellipse at 85% 15%,transparent 0 9px,#ffffff35 10px 11px),linear-gradient(120deg,#091423," +
-        designs[i - 3] +
-        ")";
+const demoHints = [
+  "E13 validation results · Explore saved metrics only",
+  "Sample trades · Historical prices · Browser storage",
+  "Simulated store · Sample prices and checkout",
+  "RAED IMS · Choose a demo account",
+  "Client lab · Sign in with the sample details",
+  "Interactive database diagrams and SQL examples",
+  "Interactive web edition · Original shopping dataset",
+  "Local React demo · Notes stay in this browser",
+  "Editable CSS examples",
+  "Portfolio home",
+];
+const shot = (i) =>
+  `<span class="projectShot" role="img" aria-label="${projects[i][0]} demo screenshot" style="background-position:${(i % 2) * 100}% ${Math.floor(i / 2) * 25}%"></span>`;
+const hasDemo = i => i === 9 || i === 3 || Boolean(demoPages[i]);
+function runDemo(i) {
+  if (!hasDemo(i)) return study(i);
+  const url =
+      i === 3
+        ? projects[i][6]
+        : i === 9
+          ? "index.html"
+          : "demos/" + demoPages[i] + ".html",
+    name = projects[i][0];
+  openView(
+    `<div class="runner"><div class="runHead"><span>${demoHints[i]}</span><h2 id="title">${name}</h2></div><iframe title="${name} live demo" src="${url}" allowfullscreen></iframe><div class="runControls"><button id="again">Restart</button><button id="details">Details</button><a href="${url}" target="_blank" rel="noopener">Open in new tab ↗</a></div></div>`,
+  );
+  on("#again", () => ($(".runner iframe").src = url));
+  on("#details", () => study(i));
+}
 const modal = $("dialog"),
   article = $("article");
 let timer, source;
@@ -130,11 +158,8 @@ function study(i) {
       projects[i],
     demo = link?.startsWith("https");
   openView(
-    '<div class="poster" style="--art:' +
-      poster(i).replaceAll('"', "'") +
-      '"><strong id="title">' +
-      title +
-      '</strong></div><div class="text">' +
+    shot(i) +
+      `<div class="text"><h2 id="title">${title}</h2>` +
       category +
       " · " +
       stack +
@@ -145,20 +170,16 @@ function study(i) {
       "</p><p>" +
       approach +
       '</p><div class="row">' +
-      (link
-        ? '<a class="gold" href="' +
-          (demo ? link : github + link) +
-          '" target="_blank" rel="noopener">' +
-          (demo ? "Live demo" : "Source code") +
-          " →</a>"
+      (hasDemo(i) ? '<button class="gold" id="launch">Live demo →</button>' : '') +
+      (link && !demo
+        ? `<a class="line" href="${github + link}" target="_blank" rel="noopener">Source code ↗</a>`
         : "") +
-      (i === 9
-        ? '<a class="line" href="./">Visit portfolio →</a>'
-        : i === 0
-          ? '<button id="pipeline" class="line">Explore model ↓</button>'
-          : "") +
+      (i === 0
+        ? '<button id="pipeline" class="line">Explore model ↓</button>'
+        : "") +
       '<button id="another">Next project →</button></div></div>',
   );
+  if (hasDemo(i)) on("#launch", () => runDemo(i));
   if (!i)
     on("#pipeline", () => {
       modal.close();
@@ -167,7 +188,7 @@ function study(i) {
     });
   const sequence = projectOrder.includes(i)
     ? projectOrder
-    : [...projects.keys()];
+    : [...projects.keys()].filter(projectVisible);
   if (sequence.length < 2) $("#another").hidden = true;
   on("#another", () =>
     study(sequence[(sequence.indexOf(i) + 1) % sequence.length]),
@@ -325,32 +346,23 @@ if ($("#grid")) {
         ][mode.selectedIndex],
         ...projects.keys(),
       ]),
-    ].filter((i) => category === "all" || category === hashes[projects[i][1]]);
+    ].filter((i) => projectVisible(i) &&
+      (category === "all" || category === hashes[projects[i][1]]));
     projectOrder = ids;
     grid.innerHTML = ids
       .map((i) => {
         const [name, type, stack, summary] = projects[i];
-        return (
-          '<button class="card" data-index="' +
-          i +
-          '"><span class="poster" style="--art:' +
-          poster(i).replaceAll('"', "'") +
-          '"><span class="jump">→</span><strong>' +
-          name +
-          '</strong></span><span class="meta">' +
-          type +
-          " &nbsp; / &nbsp; " +
-          stack +
-          '</span><span class="summary">' +
-          summary +
-          "</span></button>"
-        );
+        return `<div class="card" data-index="${i}"><button class="info" aria-label="${name} details">${shot(i)}<span class="meta">${type}　/　${stack}</span><strong>${name}</strong><span class="summary">${summary}</span></button><div class="demoActions">${hasDemo(i) ? `<button class="trial" aria-label="Live demo of ${name}">Live demo →</button>` : ""}<button class="more" aria-label="About ${name}">Details</button></div></div>`;
       })
       .join("");
     grid.scrollLeft = 0;
-    grid
-      .querySelectorAll("button")
-      .forEach((b) => (b.onclick = () => study(+b.dataset.index)));
+    grid.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (b)
+        (b.matches(".trial") ? runDemo : study)(
+          +b.closest(".card").dataset.index,
+        );
+    };
     grid.hidden = category === "javascript";
     $("#javascript").hidden = category !== "javascript";
     $("#research").hidden = category !== "research";
@@ -380,7 +392,7 @@ if ($("#grid")) {
     $("#filters").append(b);
   }
   function route() {
-    if(modal.open)modal.close();
+    if (modal.open) modal.close();
     const hash = location.hash.slice(1);
     category = Object.hasOwn(categories, hash) ? hash : "all";
     render();
@@ -417,11 +429,13 @@ if ($("#grid")) {
       e.preventDefault();
       const n = grid.children.length;
       grid.children[
-        ([...grid.children].indexOf(e.target) +
+        ([...grid.children].indexOf(e.target.closest(".card")) +
           (e.key === "ArrowRight" ? 1 : -1) +
           n) %
           n
-      ].focus();
+      ]
+        .querySelector(".info")
+        .focus();
     }
   };
   on("#study", () => study(0));
@@ -454,7 +468,7 @@ if ($("#grid")) {
       }),
   );
   steps[0].click();
-  const repos = projects.filter((p) => p[6] && !p[6].startsWith("http"));
+  const repos = projects.filter((p,i) => projectVisible(i) && p[6] && !p[6].startsWith("http"));
   $("#activity").innerHTML = repos
     .map((p) => '<a href="' + github + p[6] + '">' + p[0] + " →</a>")
     .join("");
@@ -475,7 +489,7 @@ on("#cv", () => {
     '<div class="text"><h2 id="title">Soyab Ansari</h2><p>Software developer & ML researcher · Dhaka, Bangladesh<br><a href="' +
       github +
       '">github.com/Aamirsoyab</a></p><h3>Education</h3><p>BSc in Computer Science and Engineering, in progress<br>University of Liberal Arts Bangladesh</p><h3>Technical skills</h3><p>Python, PyTorch, Django REST Framework, React, JavaScript, SQL Server and Power BI</p><h3>Selected projects</h3>' +
-      [0, 7, 2, 6]
+      [0, 7, 2, 6].filter(projectVisible)
         .map(
           (i) =>
             "<p><b>" +
